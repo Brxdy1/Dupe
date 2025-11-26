@@ -1,0 +1,121 @@
+-- Services
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+
+-- Create GUI
+local gui = Instance.new("ScreenGui", game.CoreGui)
+
+-- Main Frame
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0, 220, 0, 180)
+frame.Position = UDim2.new(0.4, 0, 0.4, 0)
+frame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+frame.BorderColor3 = Color3.fromRGB(128, 0, 255)
+frame.BorderSizePixel = 3
+frame.Active, frame.Draggable = true, true
+
+-- Title Label
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1, 0, 0, 30)
+title.Position = UDim2.new(0, 0, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "Brxdy's Dupe"
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 20
+title.TextColor3 = Color3.fromRGB(200, 200, 255)
+
+-- Button Function
+local function makeBtn(txt, pos, callback)
+    local b = Instance.new("TextButton", frame)
+    b.Size = UDim2.new(0, 180, 0, 35)
+    b.Position = pos
+    b.Text = txt
+    b.Font = Enum.Font.SourceSansBold
+    b.TextSize = 16
+    b.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    b.BorderColor3 = Color3.fromRGB(128, 0, 255)
+    b.BorderSizePixel = 2
+    b.TextColor3 = Color3.fromRGB(200, 200, 255)
+    if callback then
+        b.MouseButton1Click:Connect(callback)
+    end
+    return b
+end
+
+-- CLOSE BUTTON (FIXED)
+local closeBtn = makeBtn("X", UDim2.new(1, -35, 0, 0))
+closeBtn.Size = UDim2.new(0, 35, 0, 35)
+
+closeBtn.MouseButton1Click:Connect(function()
+    gui:Destroy()  -- FULLY CLOSES UI
+end)
+
+-- Dupe Button
+local duping = false
+local dupeBtn
+dupeBtn = makeBtn("Dupe", UDim2.new(0.1, 0, 0.3, 0), function()
+    duping = not duping
+    dupeBtn.Text = duping and "Stop Dupe" or "Dupe"
+    if duping then
+        coroutine.wrap(function()
+            while duping do
+                game:GetService("MarketplaceService"):SignalPromptGamePassPurchaseFinished(LocalPlayer, 5949054, true)
+                wait(1)
+            end
+        end)()
+    end
+end)
+
+-- Double Weight Counter
+local weightLabel = Instance.new("TextLabel", frame)
+weightLabel.Size = UDim2.new(0, 180, 0, 35)
+weightLabel.Position = UDim2.new(0.1, 0, 0.6, 0)
+weightLabel.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+weightLabel.BorderColor3 = Color3.fromRGB(128, 0, 255)
+weightLabel.BorderSizePixel = 2
+weightLabel.TextColor3 = Color3.fromRGB(200, 200, 255)
+weightLabel.Font = Enum.Font.SourceSansBold
+weightLabel.TextSize = 16
+weightLabel.Text = "Double Weights: 0"
+
+-- Count Function
+local function countDoubleWeights()
+    local count = 0
+    for _, item in pairs(LocalPlayer.Backpack:GetChildren()) do
+        if item.Name:lower():find("double weight") then
+            count += 1
+        end
+    end
+    if LocalPlayer.Character then
+        for _, item in pairs(LocalPlayer.Character:GetChildren()) do
+            if item:IsA("Tool") and item.Name:lower():find("double weight") then
+                count += 1
+            end
+        end
+    end
+    return count
+end
+
+-- Update Counter
+coroutine.wrap(function()
+    while gui and gui.Parent do
+        weightLabel.Text = "Double Weights: " .. countDoubleWeights()
+        wait(0.5)
+    end
+end)()
+
+-- Neon Pulse Effect
+local purpleElements = {frame, title, closeBtn, dupeBtn, weightLabel}
+
+for _, element in pairs(purpleElements) do
+    local tweenInfo = TweenInfo.new(1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
+    local goal = {}
+    if element:IsA("TextLabel") or element:IsA("TextButton") then
+        goal.TextColor3 = Color3.fromRGB(255, 128, 255)
+        goal.BorderColor3 = Color3.fromRGB(255, 0, 255)
+    elseif element:IsA("Frame") then
+        goal.BorderColor3 = Color3.fromRGB(255, 0, 255)
+    end
+    TweenService:Create(element, tweenInfo, goal):Play()
+end
